@@ -1,0 +1,23 @@
+version: '3.9'
+
+services:
+  neural-playground:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: neural-playground
+    ports:
+      - '3000:80'
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.neural.rule=Host(`neural.localhost`)'
